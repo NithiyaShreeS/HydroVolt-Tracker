@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HydroVolt | Resource Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { background-color: #050505; color: #fff; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        .card { background-color: #0f0f0f; border: 1px solid #1f1f1f; border-radius: 1rem; }
+        .nav-link { transition: 0.2s; cursor: pointer; border-radius: 0.5rem; }
+        .nav-link.active { background: #1d4ed8; color: white; }
+        .progress-bg { background: #1a1a1a; height: 12px; border-radius: 99px; overflow: hidden; }
+        .view-section { display: none; }
+        .view-section.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="flex min-h-screen">
+
+    <aside class="w-64 border-r border-zinc-900 p-6 flex flex-col gap-8 hidden md:flex">
+        <div class="flex items-center gap-2 text-2xl font-bold text-blue-500">
+            <i class="fas fa-bolt"></i> HydroVolt
+        </div>
+        <nav class="flex flex-col gap-2">
+            <div onclick="showView('dashboard')" id="nav-dashboard" class="nav-link active p-3 flex items-center gap-3">
+                <i class="fas fa-chart-pie w-5"></i> Dashboard
+            </div>
+            <div onclick="showView('logs')" id="nav-logs" class="nav-link p-3 text-gray-400 hover:bg-zinc-900 flex items-center gap-3">
+                <i class="fas fa-plus-circle w-5"></i> Log Usage
+            </div>
+            <div onclick="showView('history')" id="nav-history" class="nav-link p-3 text-gray-400 hover:bg-zinc-900 flex items-center gap-3">
+                <i class="fas fa-history w-5"></i> Usage History
+            </div>
+        </nav>
+    </aside>
+
+    <main class="flex-1 p-6 md:p-10">
+        
+        <section id="view-dashboard" class="view-section active">
+            <header class="mb-10 flex justify-between items-center">
+                <h1 class="text-3xl font-bold">Dashboard</h1>
+                <div class="text-gray-400 text-sm" id="current-date"></div>
+            </header>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="card p-6">
+                        <h3 class="font-bold mb-6 flex items-center justify-between">
+                            <span><i class="fas fa-calendar-day text-blue-500 mr-2"></i> Daily Usage Tracker</span>
+                            <span class="text-xs text-gray-500 uppercase tracking-widest">Live Updates</span>
+                        </h3>
+                        <div class="space-y-8">
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="text-sm font-semibold">Water Consumption</span>
+                                    <span id="dash-water-text" class="text-sm font-bold">0 / 150 L</span>
+                                </div>
+                                <div class="progress-bg"><div id="dash-water-bar" class="bg-blue-600 h-full w-0 transition-all duration-700"></div></div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="text-sm font-semibold">Electricity Consumption</span>
+                                    <span id="dash-power-text" class="text-sm font-bold">0 / 10 kWh</span>
+                                </div>
+                                <div class="progress-bg"><div id="dash-power-bar" class="bg-yellow-500 h-full w-0 transition-all duration-700"></div></div>
+                                <p id="limit-warning" class="text-[10px] text-red-500 mt-2 font-black uppercase hidden">⚠️ Critical: Daily Limit Exceeded!</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="card p-6 border-l-4 border-blue-600">
+                            <p class="text-gray-500 text-xs uppercase font-bold mb-1">Monthly Water</p>
+                            <h2 class="text-3xl font-bold" id="monthly-water-val">0 L</h2>
+                        </div>
+                        <div class="card p-6 border-l-4 border-yellow-500">
+                            <p class="text-gray-500 text-xs uppercase font-bold mb-1">Monthly Power</p>
+                            <h2 class="text-3xl font-bold" id="monthly-power-val">0 kWh</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="card p-6 bg-gradient-to-br from-zinc-900 to-black border-blue-900/20">
+                        <h3 class="font-bold mb-2">Smart Insights</h3>
+                        <p class="text-gray-400 text-sm mb-6">Your average daily water use is 12% lower than last week.</p>
+                        <button onclick="showView('logs')" class="w-full bg-white text-black py-3 rounded-xl font-bold hover:bg-gray-100 transition">Log Today's Data</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-logs" class="view-section">
+            <h1 class="text-3xl font-bold mb-10">Add Usage Record</h1>
+            <div class="card max-w-xl p-8">
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-gray-400 text-sm mb-2 font-bold uppercase tracking-widest">Select Resource</label>
+                        <div class="grid grid-cols-2 gap-4">
+                            <button onclick="selectType('Water')" id="btn-water" class="p-4 rounded-xl border-2 border-blue-600 bg-blue-600/10 text-blue-500 font-bold flex flex-col items-center gap-2">
+                                <i class="fas fa-droplet text-2xl"></i> Water
+                            </button>
+                            <button onclick="selectType('Electricity')" id="btn-power" class="p-4 rounded-xl border-2 border-zinc-800 hover:border-yellow-500 text-gray-500 font-bold flex flex-col items-center gap-2">
+                                <i class="fas fa-bolt text-2xl"></i> Electricity
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-gray-400 text-sm mb-2 font-bold uppercase tracking-widest">Amount Used</label>
+                        <div class="relative">
+                            <input type="number" id="input-amount" placeholder="Enter number..." class="w-full bg-zinc-900 border border-zinc-800 rounded-xl p-4 text-2xl font-bold focus:outline-none focus:border-blue-500">
+                            <span id="unit-label" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 font-bold">Liters</span>
+                        </div>
+                    </div>
+                    <button onclick="submitData()" class="w-full bg-blue-600 py-4 rounded-xl font-bold text-lg hover:bg-blue-700 transition">Confirm and Save</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-history" class="view-section">
+            <div class="flex justify-between items-end mb-10">
+                <div>
+                    <h1 class="text-3xl font-bold">Usage History</h1>
+                    <p class="text-gray-500">Detailed logs of every recorded event.</p>
+                </div>
+                <button onclick="clearLogs()" class="text-red-500 text-sm font-bold border border-red-900/50 px-4 py-2 rounded-lg hover:bg-red-950/20">Clear All</button>
+            </div>
+            <div class="card overflow-hidden">
+                <table class="w-full text-left">
+                    <thead class="bg-zinc-900/50 text-gray-500 text-xs uppercase font-bold border-b border-zinc-800">
+                        <tr>
+                            <th class="p-6">Resource</th>
+                            <th class="p-6">Usage</th>
+                            <th class="p-6">Timestamp</th>
+                            <th class="p-6">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-rows"></tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // 1. CONFIG: Point to your Python Backend
+const API_URL = "http://127.0.0.1:5000/api/logs";
+const WATER_LIMIT = 150;
+const POWER_LIMIT = 10;
+let currentType = 'Water';
+let logs = []; // We will fill this from MongoDB
+
+// 2. UI NAVIGATION
+function showView(viewName) {
+    document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active', 'text-white'));
+    document.getElementById(`view-${viewName}`).classList.add('active');
+    document.getElementById(`nav-${viewName}`).classList.add('active', 'text-white');
+    updateDashboard();
+}
+
+// 3. SELECTION LOGIC
+function selectType(type) {
+    currentType = type;
+    document.getElementById('unit-label').innerText = type === 'Water' ? 'Liters' : 'kWh';
+    document.getElementById('btn-water').className = type === 'Water' ? 'p-4 rounded-xl border-2 border-blue-600 bg-blue-600/10 text-blue-500 font-bold flex flex-col items-center gap-2' : 'p-4 rounded-xl border-2 border-zinc-800 text-gray-500 font-bold flex flex-col items-center gap-2';
+    document.getElementById('btn-power').className = type === 'Electricity' ? 'p-4 rounded-xl border-2 border-yellow-500 bg-yellow-500/10 text-yellow-500 font-bold flex flex-col items-center gap-2' : 'p-4 rounded-xl border-2 border-zinc-800 text-gray-500 font-bold flex flex-col items-center gap-2';
+}
+
+// 4. THE BRIDGE: SEND DATA TO MONGODB (POST)
+async function submitData() {
+    const amountInput = document.getElementById('input-amount');
+    const amount = parseFloat(amountInput.value);
+
+    if (!amount || amount <= 0) return alert("Please enter a valid amount.");
+
+    const entry = {
+        type: currentType,
+        amount: amount,
+        date: new Date().toLocaleDateString(),
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        month: new Date().getMonth()
+    };
+
+    try {
+        const response = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(entry)
+        });
+
+        if (response.ok) {
+            amountInput.value = '';
+            alert("Success! Saved to MongoDB.");
+            updateDashboard(); // Refresh data
+            showView('dashboard');
+        }
+    } catch (error) {
+        alert("Connection Failed! Make sure your Python terminal is running.");
+    }
+}
+
+// 5. THE BRIDGE: GET DATA FROM MONGODB (GET)
+async function updateDashboard() {
+    try {
+        const response = await fetch(API_URL);
+        logs = await response.json();
+        renderUI();
+    } catch (error) {
+        console.error("Could not fetch data from Python/MongoDB");
+    }
+}
+
+// 6. RENDER DATA ON DASHBOARD
+function renderUI() {
+    const today = new Date().toLocaleDateString();
+    const currentMonth = new Date().getMonth();
+    let dailyW = 0, dailyP = 0, monthlyW = 0, monthlyP = 0;
+
+    const table = document.getElementById('history-rows');
+    table.innerHTML = '';
+
+    logs.forEach(log => {
+        if(log.date === today) {
+            if(log.type === 'Water') dailyW += log.amount;
+            else dailyP += log.amount;
+        }
+        if(log.month === currentMonth) {
+            if(log.type === 'Water') monthlyW += log.amount;
+            else monthlyP += log.amount;
+        }
+
+        const color = log.type === 'Water' ? 'text-blue-500' : 'text-yellow-500';
+        table.innerHTML += `
+            <tr class="border-b border-zinc-900">
+                <td class="p-6 font-bold ${color}">${log.type}</td>
+                <td class="p-6 font-bold text-lg">${log.amount} <span class="text-gray-500 text-sm font-normal">${log.type === 'Water' ? 'L' : 'kWh'}</span></td>
+                <td class="p-6 text-gray-400 text-sm">${log.date} at ${log.time}</td>
+                <td class="p-6"><span class="bg-green-500/10 text-green-500 border border-green-500/20 px-3 py-1 rounded-full text-[10px] font-black">VERIFIED</span></td>
+            </tr>
+        `;
+    });
+
+    // Update Progress Bars
+    document.getElementById('dash-water-text').innerText = `${dailyW} / ${WATER_LIMIT} L`;
+    document.getElementById('dash-water-bar').style.width = Math.min((dailyW/WATER_LIMIT)*100, 100) + '%';
+    
+    document.getElementById('dash-power-text').innerText = `${dailyP} / ${POWER_LIMIT} kWh`;
+    const pPerc = (dailyP/POWER_LIMIT)*100;
+    const pBar = document.getElementById('dash-power-bar');
+    pBar.style.width = Math.min(pPerc, 100) + '%';
+    pBar.className = pPerc > 100 ? 'bg-red-600 h-full transition-all duration-700' : 'bg-yellow-500 h-full transition-all duration-700';
+    document.getElementById('limit-warning').classList.toggle('hidden', pPerc <= 100);
+
+    // Update Monthly Totals
+    document.getElementById('monthly-water-val').innerText = monthlyW + ' L';
+    document.getElementById('monthly-power-val').innerText = monthlyP + ' kWh';
+}
+
+// Initial Load
+document.getElementById('current-date').innerText = new Date().toDateString();
+updateDashboard();
+    </script>
+</body>
+</html>
